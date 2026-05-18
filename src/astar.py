@@ -9,6 +9,11 @@ f(n) = g(n) + h(n)
 """
 
 import math
+
+import os
+import sys
+sys.path.insert(0, os.path.dirname(__file__))
+
 from search import Problem, astar_search, ucs
 
 # ============================================

@@ -10,16 +10,13 @@ from src.trivia import ask_trivia_for_action, ask_trivia_for_move
 def load_data():
     nodes = pd.read_csv("data/ust_selected_game_nodes.csv")
     edges = pd.read_csv("data/ust_building_edges.csv")
-
     return nodes, edges
 
 
 def build_graph(edges_df):
     graph = nx.Graph()
-
     for _, row in edges_df.iterrows():
-        graph.add_edge(row["from"], row["to"])
-
+        graph.add_edge(row["Source"], row["Target"], weight=row["Distance"])
     return graph
 
 
@@ -31,10 +28,10 @@ def main():
 
     # Build graph
     graph = build_graph(edges_df)
+    dist_df = pd.read_csv("data/ust_distance_matrix.csv", index_col=0)
 
     # Convert node dataframe into list
-    buildings = list(nodes_df["building"])
-
+    buildings = list(nodes_df["building_name"])
     print("Buildings:")
     print(buildings)
     print()
@@ -45,17 +42,14 @@ def main():
 
     # CSP MODULE
     potential_map = assign_potential(buildings, list(graph.edges()), {})
-
     print("Potential Map:")
     print(potential_map)
     print()
 
     # A* MODULE
-    path, cost = find_path(graph, buildings[0], buildings[1], potential_map, {}, None)
-
+    path, cost = find_path(graph, "OSS", "FreyHall", potential_map, {}, dist_df)
     print("Path:")
     print(path)
-
     print("Cost:")
     print(cost)
     print()
