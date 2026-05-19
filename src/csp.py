@@ -16,7 +16,7 @@ import constraint  # from python-constraint package
 
 
 
-def _load_reconciliation_lookup(csv_path="data/ust-clear_building_names.csv"):
+def _load_reconciliation_lookup(csv_path="data/ust_clear_building_names.csv"):
     """Load the short-name -> full-name reconciliation table from CSV.
 
     Returns a dict mapping each Short Name to its Full Name.  The file is
