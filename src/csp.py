@@ -62,15 +62,23 @@ def _normalize_to_formal_name(identifier, reconciliation, game_buildings_set):
 
     identifier = identifier.strip()
 
-    # 1. Reconciliation lookup
-    if identifier in reconciliation:
-        full = reconciliation[identifier]
-        return full if full in game_buildings_set else None
+    # # 1. Reconciliation lookup
+    # if identifier in reconciliation:
+    #     full = reconciliation[identifier]
+    #     return full if full in game_buildings_set else None
 
-    # 2. Already a game-building formal name
+    # 1. If already a game building short name, return it directly
     if identifier in game_buildings_set:
         return identifier
 
+    # # 2. Already a game-building formal name
+    # if identifier in game_buildings_set:
+    #     return identifier
+
+    # 2. Reconciliation lookup - check if short name maps to this full name
+    for short, full in reconciliation.items():
+        if full == identifier and short in game_buildings_set:
+            return short
     return None
 
 

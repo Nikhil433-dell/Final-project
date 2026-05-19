@@ -10,7 +10,7 @@ Aligned with CISC440 course pattern:
   - Results: average, best case, worst case, variability
 
 Run from project root:
-    python monte_carlo.py
+    python MC.py
 
 Two Strategies Compared
 -----------------------
@@ -24,13 +24,16 @@ Two Strategies Compared
 Uncertainty (grounded in real dataset values)
 ----------------------------------------------
   1. Energy variation:   base_energy * random.uniform(0.8, 1.5)
+     Source: ust_energy_assets.csv
   2. Travel variation:   distance   * random.uniform(0.9, 1.8)
+     Source: ust_building_edges.csv
   3. Trivia outcome:     0.5 (correct, 70%) or 2.0 (wrong, 30%)
+     Source: trivia.py interface
 
 Placeholders — replace when teammates finish
 --------------------------------------------
   _mock_trivia()  -> ask_trivia_for_move()  from src/trivia.py
-  _mock_csp()     -> assign_potential()     from src/csp.py
+
 """
 
 import os
@@ -56,6 +59,7 @@ from astar import (
     COMPOST_BONUS,
     POLLINATOR_BONUS,
 )
+from csp import assign_potential
 
 # -----------------------------------------------------------------------
 # Configuration
@@ -87,9 +91,8 @@ class CampusEnvironment:
         self.success_probability = success_probability
 
     def step(self, current, next_node, strategy, potential_map):
-        """
-        Compute the stochastic cost of moving current -> next_node.
-        """
+        """ Compute the stochastic cost of moving current -> next_node. """
+        
         # Base distance from real CSV data
         if self.graph.has_edge(current, next_node) and \
                 self.graph[current][next_node].get("weight"):
@@ -146,12 +149,6 @@ def _mock_trivia():
     return 0.5 if random.random() < 0.7 else 2.0
 
 
-def _mock_csp(buildings):
-    """
-    Mock CSP potential map.
-    Replace with: assign_potential(buildings, edges, {}) from src/csp.py
-    """
-    return {b: random.choice([1, 2, 3]) for b in buildings}
 
 
 # -----------------------------------------------------------------------
@@ -189,7 +186,7 @@ def simulate_one_run(env, graph, start, goal, strategy, potential_map):
 # mirrors run_tournament from Homework 9
 # -----------------------------------------------------------------------
 
-def run_simulation(env, graph):
+def run_simulation(env, graph, potential_map_csp):
     """
     Run NUM_RUNS simulations for each strategy.
     Returns (sustainable_costs, shortest_costs).
@@ -199,10 +196,11 @@ def run_simulation(env, graph):
 
     sustainable_costs = []
     shortest_costs    = []
-    buildings         = list(graph.nodes())
+    # buildings         = list(graph.nodes())
 
     for i in range(NUM_RUNS):
-        potential_map = _mock_csp(buildings)
+        # CSP potential map computed once before simulation (campus resources are fixed...)
+        potential_map = potential_map_csp
 
         c1 = simulate_one_run(env, graph, START_NODE, GOAL_NODE,
                                "sustainable", potential_map)
@@ -310,10 +308,26 @@ def main():
     for _, row in edges_df.iterrows():
         graph.add_edge(row["Source"], row["Target"], weight=row["Distance"])
 
+    
+    # Load CSP data
+    energy_assets_df = pd.read_csv(os.path.join(DATA_DIR, "ust_energy_assets.csv"))
+    energy_assets_list = energy_assets_df.to_dict(orient="records")
+    edges_list = [(row["Source"], row["Target"], row["Distance"])
+                  for _, row in edges_df.iterrows()]
+    nodes_df = pd.read_csv(os.path.join(DATA_DIR, "ust_selected_game_nodes.csv"))
+    buildings_list = list(nodes_df["code"].dropna())
+
+    # Real CSP call
+    print("Starting CSP...")
+    potential_map_csp = assign_potential(buildings_list, edges_list, energy_assets_list)
+    print("CSP done!")
+    print(potential_map_csp)
+
+
     env = CampusEnvironment(graph, dist_df, success_probability=0.8)
 
     # Run simulation
-    sustainable_costs, shortest_costs = run_simulation(env, graph)
+    sustainable_costs, shortest_costs = run_simulation(env, graph, potential_map_csp)
 
     # Analyze
     s_stats = analyze(sustainable_costs, "Sustainable A*")
