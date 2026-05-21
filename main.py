@@ -1,3 +1,5 @@
+import random
+
 import networkx as nx
 import pandas as pd
 
@@ -68,18 +70,51 @@ def main():
     print(trivia_result)
     print()
 
-    # MINIMAX MODULE
-    result = run_battle(
-        building=buildings[1],
-        potential=3,
-        waste_start=2,
-        importance=5,
-        impact=4,
-        trivia_callback=ask_trivia_for_action,
-    )
+    # MINIMAX MODULE - Run building battles
+    print("-" * 70)
+    print("MINIMAX MODULE - Building Sustainability Battles")
+    print("-" * 70)
+    
+    # Randomly select 3 buildings for battles (different each run)
+    selected_buildings = random.sample(buildings, min(3, len(buildings)))
+    
+    # Define battle parameters for each building
+    battle_config = {
+        building_name: {
+            "potential": potential_map.get(building_name, random.randint(1, 5)),
+            "importance": random.randint(2, 10),
+            "energy_impact": random.randint(1, 8),
+        }
+        for building_name in selected_buildings
+    }
 
-    print("Battle Result:")
-    print(result)
+    battle_results = []
+    
+    for building_name, config in battle_config.items():
+        print(f"\n[BATTLE] {building_name}")
+        print(f"  Potential: {config['potential']}")
+        print(f"  Building Importance: {config['importance']}")
+        print(f"  Energy Impact: {config['energy_impact']}")
+        
+        # Generate random initial waste level (0-5)
+        waste_start = random.randint(0, 5)
+        
+        # Run the battle
+        result = run_battle(
+            building=building_name,
+            potential=config['potential'],
+            waste_start=waste_start,
+            importance=config['importance'],
+            impact=config['energy_impact'],
+            trivia_callback=ask_trivia_for_action,
+        )
+        
+        battle_results.append(result)
+        
+        print(f"  RESULT: {result['winner'].upper()} WINS!")
+        print(f"    Final Sustainability: {result['sustain']}")
+        print(f"    Final Waste Level: {result['waste']}")
+        print(f"    Evaluation Score: {result['evaluation']:.1f}")
 
 
 if __name__ == "__main__":
