@@ -30,9 +30,6 @@ Uncertainty (grounded in real dataset values)
   3. Trivia outcome:     0.5 (correct, 70%) or 2.0 (wrong, 30%)
      Source: trivia.py interface
 
-Placeholders — replace when teammates finish
---------------------------------------------
-  _mock_trivia()  -> ask_trivia_for_move()  from src/trivia.py
 
 """
 
@@ -60,6 +57,8 @@ from astar import (
     POLLINATOR_BONUS,
 )
 from csp import assign_potential
+
+from trivia import ask_trivia_for_move
 
 # -----------------------------------------------------------------------
 # Configuration
@@ -137,21 +136,6 @@ class CampusEnvironment:
 
 
 # -----------------------------------------------------------------------
-# Mock functions — replace with real module calls when teammates finish
-# -----------------------------------------------------------------------
-
-def _mock_trivia():
-    """
-    Mock trivia outcome.
-    Replace with: ask_trivia_for_move() from src/trivia.py
-    70% correct rate. Returns cost multiplier.
-    """
-    return 0.5 if random.random() < 0.7 else 2.0
-
-
-
-
-# -----------------------------------------------------------------------
 # One simulation run
 # mirrors simulate_random_game / rollout_value from Homework 9
 # -----------------------------------------------------------------------
@@ -175,7 +159,8 @@ def simulate_one_run(env, graph, start, goal, strategy, potential_map):
     for i in range(len(path) - 1):
         u, v   = path[i], path[i + 1]
         step   = env.step(u, v, strategy, potential_map)
-        step  *= _mock_trivia()   # trivia affects movement cost
+        step  *= ask_trivia_for_move(interactive=False)   # trivia affects movement cost
+                        # interactive False for MC so we can finish analyzing without getting in the loop of questions
         total_cost += step
 
     return total_cost
